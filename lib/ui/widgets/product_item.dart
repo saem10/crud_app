@@ -1,23 +1,24 @@
+import 'package:crud_app/models/product.dart';
 import 'package:crud_app/ui/screens/update_product_screen.dart';
 import 'package:flutter/material.dart';
 
 class ProductItem extends StatelessWidget {
-  const ProductItem({super.key});
+  const ProductItem({super.key, required this.product});
+
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Image.network(
-        'https://diamu.com.bd/wp-content/uploads/2025/04/Insta360-X5-8K-360-Action-Cam-Price-in-Bangladesh-600x600.jpg',
-      ),
-      title: Text('Product name'),
+      leading: Image.network(product.image ?? ''),
+      title: Text(product.productName ?? ''),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Product Code: #CODE'),
-          Text('Quantity: 12'),
-          Text('Price: 5325'),
-          Text('Total Price: 63886'),
+          Text('Product Code: ${product.productCode ?? ''}'),
+          Text('Quantity: ${product.quantity ?? ''}'),
+          Text('Price: ${product.unitPrice ?? ''}'),
+          Text('Total Price: ${product.totalPrice ?? ''}'),
         ],
       ),
       trailing: Wrap(
@@ -32,6 +33,5 @@ class ProductItem extends StatelessWidget {
         ],
       ),
     );
-    ;
   }
 }
