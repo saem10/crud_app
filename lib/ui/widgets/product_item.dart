@@ -2,6 +2,7 @@ import 'package:crud_app/models/product.dart';
 import 'package:crud_app/ui/screens/update_product_screen.dart';
 import 'package:flutter/material.dart';
 
+
 class ProductItem extends StatelessWidget {
   const ProductItem({super.key, required this.product});
 
