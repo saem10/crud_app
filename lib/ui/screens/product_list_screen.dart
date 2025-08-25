@@ -27,16 +27,30 @@ class _ProductListScreenState extends State<ProductListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Product List')),
-      body: Visibility(
-        visible: _getProductListInProgress == false,
-        replacement: Center(
-          child: CircularProgressIndicator(),),
-        child: ListView.builder(
-          itemCount: productList.length,
-          itemBuilder: (context, index) {
-            return ProductItem(product: productList[index]);
-          },
+      appBar: AppBar(
+        title: Text('Product List'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              _getProductList();
+            },
+            icon: Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh:()async{
+          _getProductList();
+        },
+        child: Visibility(
+          visible: _getProductListInProgress == false,
+          replacement: Center(child: CircularProgressIndicator()),
+          child: ListView.builder(
+            itemCount: productList.length,
+            itemBuilder: (context, index) {
+              return ProductItem(product: productList[index]);
+            },
+          ),
         ),
       ),
 
@@ -52,9 +66,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
 
   Future<void> _getProductList() async {
 
+    productList.clear();
+
     _getProductListInProgress = true;
     setState(() {});
-
 
     Uri uri = Uri.parse('https://crud.teamrabbil.com/api/v1/ReadProduct');
     Response response = await get(uri);

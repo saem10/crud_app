@@ -1,9 +1,15 @@
+import 'dart:convert';
+
+import 'package:crud_app/models/product.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 
 class UpdateProductScreen extends StatefulWidget {
-  const UpdateProductScreen({super.key});
+  const UpdateProductScreen({super.key, required this.product});
 
   static const String name = '/update_product';
+
+  final Product product;
 
   @override
   State<UpdateProductScreen> createState() => _UpdateProductScreenState();
@@ -16,6 +22,20 @@ class _UpdateProductScreenState extends State<UpdateProductScreen> {
   final TextEditingController _quantityTEcontroller = TextEditingController();
   final TextEditingController _imageTEcontroller = TextEditingController();
   final TextEditingController _codeTEcontroller = TextEditingController();
+  bool _updateProductInProgress= false;
+
+
+  @override
+  void initState() {
+    super.initState();
+    _nameTEcontroller.text = widget.product.productName ?? '';
+    _priceTEcontroller.text = widget.product.unitPrice ?? '';
+    _totalPriceTEcontroller.text = widget.product.totalPrice ?? '';
+    _quantityTEcontroller.text = widget.product.quantity ?? '';
+    _nameTEcontroller.text = widget.product.productName ?? '';
+    _imageTEcontroller.text = widget.product.image ?? '';
+    _codeTEcontroller.text = widget.product.productCode ?? '';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +52,7 @@ class _UpdateProductScreenState extends State<UpdateProductScreen> {
 
   Widget _buildProductForm() {
     return Form(
+      // TODO. coplete form validation
         child: Column(
           children: [
             TextFormField(
@@ -63,7 +84,7 @@ class _UpdateProductScreenState extends State<UpdateProductScreen> {
             ),
 
             TextFormField(
-              controller: _priceTEcontroller,
+              controller: _totalPriceTEcontroller,
               decoration: InputDecoration(
                 hintText: 'Total price',
                 labelText: 'Product Total price',
@@ -117,12 +138,53 @@ class _UpdateProductScreenState extends State<UpdateProductScreen> {
               },
             ),
             const SizedBox(height: 16,),
-            ElevatedButton(onPressed: (){}, child: const Text('Update Product'))
+            Visibility(
+              visible: _updateProductInProgress == false,
+              replacement: Center(
+                child: CircularProgressIndicator(),
+              ),
+              child: ElevatedButton(onPressed: (){
+                // TODO: check form validation
+                _updateProduct();
+              }, child: const Text('Update Product')),
+            )
           ],
         ),
       );
   }
 
+  Future<void> _updateProduct() async {
+    _updateProductInProgress = true;
+    setState(() {});
+    Uri uri = Uri.parse(
+        'https://crud.teamrabbil.com/api/v1/UpdateProduct/${widget.product.id}');
+    
+    Map<String, dynamic> requestBody = {
+      "ProductName": _nameTEcontroller.text.trim(),
+      "ProductCode": _codeTEcontroller.text.trim(),
+      "Img": _imageTEcontroller.text.trim(),
+      "UnitPrice": _priceTEcontroller.text.trim(),
+      "Qty": _quantityTEcontroller.text.trim(),
+      "TotalPrice": _totalPriceTEcontroller.text.trim(),
+    };
+    
+    Response response = await post(uri,
+        headers: {'Content-type': 'application/json'},
+        body: jsonEncode(requestBody));
+    print(response.statusCode);
+    print(response.body);
+    _updateProductInProgress: false;
+    setState(() {});
+
+    if (response.statusCode == 200) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Product has been updated!'),),);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Product update failed! Try again'),),);
+    }
+  }
+  
   @override
   void dispose() {
     _nameTEcontroller.dispose();
@@ -133,4 +195,5 @@ class _UpdateProductScreenState extends State<UpdateProductScreen> {
     _imageTEcontroller.dispose();
     super.dispose();
   }
+
 }
